@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -33,19 +33,60 @@ jobs:
           mkdir -p www
           cp quiz.html www/index.html
 
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("www/index.html")
+          s = p.read_text(encoding="utf-8")
+          server = "https://bazibaz.up.railway.app"
+
+          # آدرس ثابت سرور برای ارتباط آنلاین
+          s = s.replace(
+              "const B=location.origin",
+              f"const B='{server}'"
+          )
+
+          # آدرس دریافت فهرست موسیقی
+          s = s.replace(
+              "fetch('/music-list')",
+              f"fetch('{server}/music-list')"
+          )
+
+          # آدرس فایل‌های موسیقی
+          s = s.replace(
+              "u:'/music/'+",
+              f"u:'{server}/music/'+"
+          )
+
+          # ثبت امتیاز در سرور
+          s = s.replace(
+              "fetch('/lb/submit'",
+              f"fetch('{server}/lb/submit'"
+          )
+
+          # دریافت جدول امتیازات
+          s = s.replace(
+              "fetch('/lb/top?p='",
+              f"fetch('{server}/lb/top?p='"
+          )
+
+          p.write_text(s, encoding="utf-8")
+          PY
+
           npm init -y
           npm install @capacitor/core@6.1.2 @capacitor/android@6.1.2
-          npm install -D @capacitor/cli@6.1.2
+          npm install -D @capacitor/cli@6.1.2 @capacitor/assets@3.0.5
 
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.arman.smart",
-            "appName": "Smart",
+            "appName": "کی باهوش‌تره؟",
             "webDir": "www"
           }
           EOF
 
           npx cap add android
+          npx @capacitor/assets generate --android --assetPath resources
           npx cap sync android
 
       - name: Add Internet Permission
@@ -61,5 +102,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Smart-APK
+          name: Ki-Bahoushtareh-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
