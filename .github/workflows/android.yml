@@ -1,1 +1,58 @@
+name: Build Android APK
 
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'quiz.html'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Create Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core@6.1.2 @capacitor/android@6.1.2
+          npm install -D @capacitor/cli@6.1.2
+          mkdir www
+          cp quiz.html www/index.html
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.arman.smart",
+            "appName": "Smart",
+            "webDir": "www"
+          }
+          EOF
+
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smart-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
