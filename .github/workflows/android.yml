@@ -76,3 +76,6 @@ jobs:
         with:
           name: Ki-Bahoushtareh-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Add Internet Permission
+        run: |
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
