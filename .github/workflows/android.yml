@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'app-icon.png'
       - 'quiz.html'
       - '.github/workflows/android.yml'
 
@@ -30,19 +31,38 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6.1.2 @capacitor/android@6.1.2
-          npm install -D @capacitor/cli@6.1.2
-          mkdir www
-          cp quiz.html www/index.html
+          npm install -D @capacitor/cli@6.1.2 @capacitor/assets@4
+
+          mkdir -p www assets
+          cp app-icon.png assets/icon.png
+
+          cat > www/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="fa">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>کی باهوش‌تره؟</title>
+            <script>
+              window.location.replace("https://bazibaz.up.railway.app/");
+            </script>
+          </head>
+          <body>
+            در حال اتصال به بازی...
+          </body>
+          </html>
+          EOF
 
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.arman.smart",
-            "appName": "Smart",
+            "appName": "کی باهوش‌تره؟",
             "webDir": "www"
           }
           EOF
 
           npx cap add android
+          npx @capacitor/assets generate --android
           npx cap sync android
 
       - name: Build APK
@@ -54,5 +74,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Smart-APK
+          name: Ki-Bahoushtareh-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
